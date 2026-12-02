@@ -1,0 +1,112 @@
+Getting Started with Unitree Go2 using Unitree MuJoCo
+
+
+****************************
+Software
+
+This assumes that you are using Ubuntu 20.04 and have installed the necessary C++ software by following 
+https://github.com/unitreerobotics/unitree_mujoco
+
+
+**************************
+Running for the first time
+1)
+Make a copy of this folder
+
+2)
+Open a terminal, say terminal 1
+Navigate to the folder
+
+3) 
+cmake .
+
+
+***************************
+
+Now we will run the simulator
+
+
+4) IN the folder unitree_mujoco/simulate 
+drop the config.yaml file 
+
+
+5)
+Open another terminal, say terminal 2 and navigate to the folder unitree_mujoco/simulate/build 
+./unitree_mujoco
+
+
+********************
+
+Now we will run the controller
+5) Go to terminal 1 
+Navigate to the folder
+
+make
+./stand_go2
+
+NOTE: Alternately, put these lines in another file, say run_stand_go2
+
+chmod +x run_stand_go2
+./run_stand_go2
+
+
+You can quit the controller by pressing ctrl+c and re-running it as many times. You dont need to start the simulator again.
+
+
+# Go2 Test Controllers
+
+This folder contains low-level Go2 controllers for the Unitree MuJoCo simulator.
+They publish motor commands through `rt/lowcmd` and use DDS domain ID `1`.
+
+## Build
+
+From the repository root:
+
+```bash
+cmake -S example/cpp/test_go2 -B example/cpp/test_go2/build
+cmake --build example/cpp/test_go2/build -j2
+```
+
+## Run
+
+Start the MuJoCo simulator first, then run a program from this folder:
+
+```bash
+cd example/cpp/test_go2
+./sequence_forward_left lo
+# or
+./sequence_forward_right lo
+```
+
+The `lo` argument selects the loopback network interface. Press Enter when prompted to start the sequence.
+
+## Available Programs
+
+- `stand_go2`: Stand the Go2 robot up, then lower it again.
+- `stand_only_lowlevel`: Hold the robot in a standing posture.
+- `walk_sequence`: Stand, walk forward, turn left, stop, and lie down once.
+- `sequence_forward_left`: Repeat forward walking and a left turn 4 times.
+- `sequence_forward_right`: Repeat forward walking and a right turn 4 times.
+- `low_level_sequence`: Low-level sequence demonstration.
+- `stairs_sequence`: Stair-climbing/terrain sequence demonstration.
+
+Binaries are stored in `build/`. The `sequence_forward_left` and `sequence_forward_right` symlinks point to those binaries.
+
+## Folder Notes
+
+- `CMakeLists.txt` defines the build targets.
+- `control_parms.hpp` contains standing-pose joint parameters.
+- `my_controller.cpp` is included by `stand_go2.cpp`.
+- `archive/` contains previous SportClient and experimental files that are not part of the current build.
+- `build/` contains generated build files and executable binaries.
+
+## Simulator Configuration
+
+Use `config.yaml` with a Go2 scene and domain ID `1`. `lo` is recommended for local simulation:
+
+```bash
+cd simulate/build
+./unitree_mujoco -r go2 -s scene.xml
+```
+
+Do not run these low-level motor programs against a real robot until all timing, gains, limits, and safety behavior have been reviewed.

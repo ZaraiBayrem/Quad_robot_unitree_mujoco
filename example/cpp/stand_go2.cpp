@@ -160,14 +160,8 @@ void Custom::LowCmdWrite()
 
 int main(int argc, const char **argv)
 {
-    if (argc < 2)
-    {
-        ChannelFactory::Instance()->Init(1, "lo");
-    }
-    else
-    {
-        ChannelFactory::Instance()->Init(0, argv[1]);
-    }
+    // Simulator runs on domain_id 1 (simulate/config.yaml); use domain 0 only for the real robot.
+    ChannelFactory::Instance()->Init(1, argc < 2 ? "lo" : argv[1]);
     std::cout << "Press enter to start";
     std::cin.get();
     Custom custom;

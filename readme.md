@@ -1,4 +1,7 @@
 # Introduction
+
+**Author:** Bayrem ZARAI
+
 ## Unitree mujoco
 `unitree_mujoco` is a simulator developed based on `Unitree sdk2` and `mujoco`. Users can easily integrate the control programs developed with `Unitree_sdk2`, `unitree_ros2`, and `unitree_sdk2_python` into this simulator, enabling a seamless transition from simulation to physical development. The repository includes two versions of the simulator implemented in C++ and Python, with a structure as follows:
 ![](./doc/func.png)
@@ -259,6 +262,46 @@ The `example` folder contains simple examples of using different interfaces to m
 - `python`: Based on Python, using  `unitree_sdk2_python` interface
 - `ros2`: Based on ROS2, using `unitree_ros2` interface
 
+### Go2 test controllers
+
+The `example/cpp/test_go2` folder contains local low-level Go2 controllers and sequences for MuJoCo.
+
+Build all available targets:
+
+```bash
+cd unitree_mujoco
+cmake -S example/cpp/test_go2 -B example/cpp/test_go2/build
+cmake --build example/cpp/test_go2/build -j2
+```
+
+Start the Go2 simulator with domain ID `1`, then run one of these sequences:
+
+```bash
+cd example/cpp/test_go2
+./walk_sequence lo
+./sequence_forward_left lo
+./sequence_forward_right lo
+./stand_only_lowlevel lo
+./stairs_sequence lo
+```
+
+Available behavior:
+
+- `walk_sequence`: stand, walk forward, turn left, stop, and lie down once.
+- `sequence_forward_left`: repeat forward walking and turning left 4 times.
+- `sequence_forward_right`: repeat forward walking and turning right 4 times.
+- `stand_only_lowlevel`: hold the robot in a standing posture.
+- `stairs_sequence`: execute the stairs/terrain sequence.
+
+All low-level programs use the loopback interface `lo` and DDS domain ID `1`. The `.cpp` files are source code and must not be run directly. Use the executable symlinks from `example/cpp/test_go2/`, or launch the binaries from `example/cpp/test_go2/build/`:
+
+```bash
+cd ~/.mujoco/Quad_robot_unitree_mujoco/example/cpp/test_go2
+./sequence_forward_left lo
+```
+
+Press Enter when prompted to start each sequence. Do not run these motor-control programs on physical hardware without reviewing gains, timing, position limits, and safety behavior.
+
 ### unitree_sdk2
 1. Compile
 ```bash
@@ -324,3 +367,81 @@ source ~/unitree_ros2/setup.sh # Use the network card connected to the robot
 export ROS_DOMAIN_ID=0 # Use the default domain id
 ./install/stand_go2/bin/stand_go2 # Run
 ```
+
+
+# Introduction
+
+## Guide rapide en français
+
+### Lancer le simulateur C++
+
+Depuis la racine du projet :
+
+```bash
+cd simulate/build
+./unitree_mujoco -r go2 -s scene.xml
+```
+
+Pour charger un terrain accidenté :
+
+```bash
+./unitree_mujoco -r go2 -s scene_terrain.xml
+```
+
+Les scènes disponibles sont dans `unitree_robots/<robot>/`.
+
+### Compiler après une modification ou un changement d'emplacement du projet
+
+```bash
+cd /home/eslabtcr/.mujoco/Quad_robot_unitree_mujoco
+rm -rf simulate/build
+cmake -S simulate -B simulate/build
+cmake --build simulate/build -j4
+```
+
+Puis lancer :
+
+```bash
+cd simulate/build
+./unitree_mujoco -r go2 -s scene.xml
+```
+
+### Lancer le simulateur Python
+
+```bash
+cd /home/eslabtcr/.mujoco/Quad_robot_unitree_mujoco/simulate_python
+python3 unitree_mujoco.py
+```
+
+Les paramètres sont configurés dans `simulate/config.yaml` pour C++, ou `simulate_python/config.py` pour Python.
+
+### Dépannage
+
+Si Linux affiche :
+
+```text
+libmujoco.so.3.17.0: cannot open shared object file: No such file or directory
+```
+
+Vérifiez que la bibliothèque existe :
+
+```bash
+ls $HOME/.mujoco/mujoco-3.17.0/lib/libmujoco.so*
+ldd simulate/build/unitree_mujoco | grep mujoco
+```
+
+Le résultat attendu doit contenir :
+
+```text
+libmujoco.so.3.17.0 => .../libmujoco.so.3.17.0
+```
+
+Si MuJoCo a été installé dans une autre version, recréez le lien `simulate/mujoco` :
+
+```bash
+cd /home/eslabtcr/.mujoco/Quad_robot_unitree_mujoco/simulate
+rm -f mujoco
+ln -s $HOME/.mujoco/mujoco-3.17.0 mujoco
+```
+
+Puis supprimez et reconstruisez le dossier `simulate/build` avec les commandes ci-dessus.

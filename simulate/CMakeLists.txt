@@ -42,6 +42,11 @@ link_libraries(
   fmt
 )
 
+# Ensure the simulator can locate MuJoCo libraries at runtime.
+set(MUJOCO_LIB_DIR "${CMAKE_CURRENT_SOURCE_DIR}/mujoco/lib")
+set(CMAKE_BUILD_RPATH "${MUJOCO_LIB_DIR};/opt/unitree_robotics/lib")
+set(CMAKE_INSTALL_RPATH "${MUJOCO_LIB_DIR};/opt/unitree_robotics/lib")
+
 add_executable(unitree_mujoco ${SIM_SRC} src/main.cc)
 
 add_executable(jstest src/joystick/jstest.cc src/joystick/joystick.cc)
